@@ -6,15 +6,20 @@ import { NavigationHint } from "@/components/ui/NavigationHint"
 import { TimeDisplay } from "@/components/ui/TimeDisplay"
 import { useKeyboardNavigation } from "@/hooks/useKeyboardNavigation"
 import { menuItems } from "@/data/menuItems"
+import { getCurrentWindow } from "@tauri-apps/api/window"
 
 export function TVMenu() {
-  const handleMenuSelect = (itemId: string) => {
+  const handleMenuSelect = async (itemId: string) => {
     if (itemId === "quit") {
-      if (typeof window !== "undefined" && window.close) {
-        window.close()
-      } else {
+      try {
+        const appWindow = getCurrentWindow()
+        await appWindow.close()
+      } catch (error) {
+        console.error("Failed to quit application:", error)
         if (confirm("Are you sure you want to quit the application?")) {
-          window.location.href = "about:blank"
+          if (typeof window !== "undefined" && window.close) {
+            window.close()
+          }
         }
       }
     }
