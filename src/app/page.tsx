@@ -1,103 +1,266 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+import type React from "react"
+
+import { useState, useEffect, useCallback } from "react"
+import { Settings, Search, Heart, Tv, Film, Music, Gamepad2, Play, X } from "lucide-react"
+
+interface MenuItem {
+  id: string
+  title: string
+  subtitle: string
+  icon: React.ReactNode
+  gradient: string
+}
+
+const menuItems: MenuItem[] = [
+  {
+    id: "movies",
+    title: "Movies",
+    subtitle: "Latest releases",
+    icon: <Film className="w-6 h-6" />,
+    gradient: "from-rose-500 to-pink-600",
+  },
+  {
+    id: "tv-shows",
+    title: "TV Shows",
+    subtitle: "Trending series",
+    icon: <Tv className="w-6 h-6" />,
+    gradient: "from-blue-500 to-cyan-600",
+  },
+  {
+    id: "music",
+    title: "Music",
+    subtitle: "Your playlists",
+    icon: <Music className="w-6 h-6" />,
+    gradient: "from-emerald-500 to-teal-600",
+  },
+  {
+    id: "games",
+    title: "Games",
+    subtitle: "Play & discover",
+    icon: <Gamepad2 className="w-6 h-6" />,
+    gradient: "from-purple-500 to-indigo-600",
+  },
+  {
+    id: "search",
+    title: "Search",
+    subtitle: "Find anything",
+    icon: <Search className="w-6 h-6" />,
+    gradient: "from-amber-500 to-orange-600",
+  },
+  {
+    id: "favorites",
+    title: "Favorites",
+    subtitle: "Your collection",
+    icon: <Heart className="w-6 h-6" />,
+    gradient: "from-red-500 to-rose-600",
+  },
+  {
+    id: "recent",
+    title: "Continue Watching",
+    subtitle: "Pick up where you left",
+    icon: <Play className="w-6 h-6" />,
+    gradient: "from-violet-500 to-purple-600",
+  },
+  {
+    id: "settings",
+    title: "Settings",
+    subtitle: "Preferences",
+    icon: <Settings className="w-6 h-6" />,
+    gradient: "from-slate-500 to-gray-600",
+  },
+  {
+    id: "quit",
+    title: "Quit",
+    subtitle: "Exit application",
+    icon: <X className="w-6 h-6" />,
+    gradient: "from-red-500 to-red-600",
+  },
+]
+
+export default function TVMenu() {
+  const [focusedIndex, setFocusedIndex] = useState(0)
+  const [selectedItem, setSelectedItem] = useState<string | null>(null)
+
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      switch (event.key) {
+        case "ArrowUp":
+          event.preventDefault()
+          setFocusedIndex((prev) => {
+            const newIndex = prev - 3
+            return newIndex < 0 ? prev : newIndex
+          })
+          break
+        case "ArrowDown":
+          event.preventDefault()
+          setFocusedIndex((prev) => {
+            const newIndex = prev + 3
+            return newIndex >= menuItems.length ? prev : newIndex
+          })
+          break
+        case "ArrowLeft":
+          event.preventDefault()
+          setFocusedIndex((prev) => {
+            if (prev % 3 === 0) return prev
+            return prev - 1
+          })
+          break
+        case "ArrowRight":
+          event.preventDefault()
+          setFocusedIndex((prev) => {
+            if (prev % 3 === 2) return prev
+            return prev + 1 < menuItems.length ? prev + 1 : prev
+          })
+          break
+        case "Enter":
+        case " ":
+          event.preventDefault()
+          if (menuItems[focusedIndex].id === "quit") {
+            // Handle quit application
+            if (typeof window !== "undefined" && window.close) {
+              window.close()
+            } else {
+              // Fallback for browsers that don't allow window.close()
+              if (confirm("Are you sure you want to quit the application?")) {
+                window.location.href = "about:blank"
+              }
+            }
+          } else {
+            setSelectedItem(menuItems[focusedIndex].id)
+            setTimeout(() => setSelectedItem(null), 150)
+          }
+          break
+      }
+    },
+    [focusedIndex],
+  )
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [handleKeyDown])
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-black text-white overflow-hidden">
+      {/* Background */}
+      <div className="fixed inset-0 bg-gradient-to-br from-gray-900/50 via-black to-gray-900/50" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-900/20 via-transparent to-transparent" />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      <div className="relative z-10 p-12">
+        {/* Header */}
+        <div className="mb-16">
+          <h1 className="text-5xl font-light mb-3 tracking-tight">Good evening</h1>
+          <p className="text-gray-400 text-lg font-light">What would you like to watch?</p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        {/* Menu Grid */}
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-3 gap-6">
+            {menuItems.map((item, index) => (
+              <div
+                key={item.id}
+                className={`
+                  group relative transition-all duration-500 ease-out
+                  ${focusedIndex === index ? "scale-105" : "scale-100"}
+                `}
+              >
+                {/* Focus Ring */}
+                <div
+                  className={`
+                    absolute -inset-1 rounded-2xl transition-all duration-300
+                    ${
+                      focusedIndex === index
+                        ? "bg-white/10 backdrop-blur-xl ring-2 ring-white/30 shadow-2xl shadow-white/10"
+                        : "bg-transparent"
+                    }
+                  `}
+                />
+
+                {/* Menu Item */}
+                <div
+                  className={`
+                    relative h-28 rounded-xl overflow-hidden transition-all duration-300
+                    bg-white/5 backdrop-blur-sm border border-white/10
+                    ${focusedIndex === index ? "bg-white/10 border-white/20" : "hover:bg-white/8"}
+                    ${selectedItem === item.id ? "scale-95" : ""}
+                  `}
+                >
+                  {/* Gradient Accent */}
+                  <div className={`absolute top-0 left-0 w-1 h-full bg-gradient-to-b ${item.gradient}`} />
+
+                  {/* Content */}
+                  <div className="relative h-full flex items-center p-6">
+                    {/* Icon */}
+                    <div
+                      className={`
+                        flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center mr-4
+                        bg-gradient-to-br ${item.gradient} shadow-lg
+                        transition-transform duration-300
+                        ${focusedIndex === index ? "scale-110" : ""}
+                      `}
+                    >
+                      {item.icon}
+                    </div>
+
+                    {/* Text */}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-xl font-medium mb-1 truncate">{item.title}</h3>
+                      <p className="text-sm text-gray-400 truncate">{item.subtitle}</p>
+                    </div>
+
+                    {/* Arrow Indicator */}
+                    <div
+                      className={`
+                        flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center
+                        transition-all duration-300
+                        ${focusedIndex === index ? "bg-white/20 scale-100" : "bg-transparent scale-0"}
+                      `}
+                    >
+                      <div className="w-1.5 h-1.5 bg-white rounded-full" />
+                    </div>
+                  </div>
+
+                  {/* Hover Glow */}
+                  <div
+                    className={`
+                      absolute inset-0 bg-gradient-to-r ${item.gradient} opacity-0 transition-opacity duration-300
+                      ${focusedIndex === index ? "opacity-5" : ""}
+                    `}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Navigation Hint */}
+        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2">
+          <div className="flex items-center space-x-6 text-sm text-gray-500">
+            <div className="flex items-center space-x-2">
+              <kbd className="px-2 py-1 bg-white/10 rounded text-xs font-mono">↑↓←→</kbd>
+              <span>Navigate</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <kbd className="px-2 py-1 bg-white/10 rounded text-xs font-mono">Enter</kbd>
+              <span>Select</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Time Display */}
+        <div className="fixed top-8 right-8">
+          <div className="text-right">
+            <div className="text-2xl font-light">
+              {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            </div>
+            <div className="text-sm text-gray-500">
+              {new Date().toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  );
+  )
 }
