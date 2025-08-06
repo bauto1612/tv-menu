@@ -11,17 +11,26 @@ import { getCurrentWindow } from "@tauri-apps/api/window"
 export function TVMenu() {
   const handleMenuSelect = async (itemId: string) => {
     if (itemId === "quit") {
+      console.log("Quit menu item selected")
       try {
         const appWindow = getCurrentWindow()
+        console.log("Got current window, attempting to close...")
         await appWindow.close()
+        console.log("Window close command sent")
       } catch (error) {
         console.error("Failed to quit application:", error)
+        // Fallback to confirm dialog and browser close
         if (confirm("Are you sure you want to quit the application?")) {
           if (typeof window !== "undefined" && window.close) {
             window.close()
+          } else {
+            // Try to navigate away as last resort
+            window.location.href = "about:blank"
           }
         }
       }
+    } else {
+      console.log(`Selected menu item: ${itemId}`)
     }
   }
 
